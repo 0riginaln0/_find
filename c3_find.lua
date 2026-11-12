@@ -216,7 +216,7 @@ local function escape(s)
   return (s:gsub('[%-%.%+%[%]%(%)%$%^%%%?%*]','%%%1'))
 end
 
-local function get_identifier_under_cursor(dv)
+local function gather_info_about_identifier_under_cursor(dv)
   ---@cast dv core.docview
   command.perform "doc:select-word"
   local res = {}
@@ -226,9 +226,9 @@ local function get_identifier_under_cursor(dv)
     core.log("Failed to get identifier under cursor")
     return nil
   end
+  local line1, col1, line2, col2 = dv.doc:get_selection(true)
   res.naming = naming
 
-  local line1, col1, line2, col2 = dv.doc:get_selection(true)
   local line_text = dv.doc.lines[line1]
 
   res.module_at_line_start = line_text:match("^%s*module ")
@@ -273,32 +273,52 @@ local function handle_method_search(id)
 end
 
 function c3.find(dv)
-  local id = get_identifier_under_cursor(dv)
+  local id = gather_info_about_identifier_under_cursor(dv)
   if not id then return end
 
+  -- Type
   if id.naming == "PascalCase" then
     return run_regex_query(regex_types(id.word))
   end
 
+  -- A constant of some kind
   if id.naming == "SCREAMING_SNAKE_CASE" then
+    -- An excuse
     if id.char_after == "~" then
       return run_regex_query(regex_faultdef(id.word))
     end
+    -- Some different constant-like
     return run_regex_query(regex_word_space(id.word))
   end
 
   if id.naming == "snake_case" then
-    if id.char_before == "." then
+
+    -- Method
+    if id.char_before == "." and id.char_after == "(" then
       return handle_method_search(id)
-    elseif (id.module_at_line_start or id.import_at_line_start) and
-           (id.char_after == ":" and id.char_after_after == ":") then
+    end
+    
+    -- Submodule
+    if (id.module_at_line_start or id.import_at_line_start) and
+       (id.char_after == ":" and id.char_after_after == ":") then
       return run_regex_query(regex_submodule(id.word))
-    elseif id.module_at_line_start or id.import_at_line_start
-       or (id.char_after == ":" and id.char_after_after == ":") then
+    end
+    
+    -- Module
+    if id.module_at_line_start or id.import_at_line_start or
+       (id.char_after == ":" and id.char_after_after == ":") then
       return run_regex_query(regex_module(id.word))
     end
 
-    return run_regex_query(regex_callable(id.word))
+    -- @macro call
+    if id.char_before == "@" and id.char_after == "(" then
+      return run_regex_query(regex_callable("@"..id.word))
+    end
+
+    -- function or macro call
+    if id.char_after == "(" then
+      return run_regex_query(regex_callable(id.word))
+    end
   end
 
   core.log("idk how to query for "..id.word)
