@@ -1,4 +1,4 @@
--- mod-version:3.0
+-- mod-version:3
 -- priority:100
 
 local core = require "core"
