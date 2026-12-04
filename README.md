@@ -20,6 +20,7 @@ I created [_find](https://github.com/0riginaln0/_find/).
 - [elixir](https://elixir-lang.org/) (can go-to erlang sources)
 - [erlang](https://www.erlang.org/)
 - [odin](https://c3-lang.org/)
+- [clojure](https://clojure.org/)
 
 ## Installation
 
