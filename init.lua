@@ -10,6 +10,7 @@ local langs = {
   require ".elixir_find",
   require ".erlang_find",
   require ".odin_find",
+  require ".clojure_find",
 }
 
 local function table_contains(t, element)
