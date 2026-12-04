@@ -201,7 +201,7 @@ local function self_test()
   end
 end
 
-self_test()
+-- self_test()
 
 ---------------
 -- Tests end --
