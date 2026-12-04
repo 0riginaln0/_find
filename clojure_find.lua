@@ -40,7 +40,7 @@ local exclude_list = {
 
 local function regex_escape(s)
   -- must turn ? into \? and ! into \!
-  return (s:gsub("([?!])", "\\%1"))
+  return (s:gsub("([?!*])", "\\%1"))
 end
 
 local function regex_clojure_definition(word)
