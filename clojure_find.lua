@@ -45,7 +45,7 @@ end
 
 local function regex_clojure_definition(word)
   local escaped = regex_escape(word)
-  return "^(?:\\(def[^()]*?\\s" .. escaped .. "(?=$|[\\s(\\[])|\\s{1,2}" .. escaped .. "(?=$|\\s))"
+  return "^(?:\\(def[^()]*?\\s" .. escaped .. "(?=$|[\\s(\\[])|\\s{1}" .. escaped .. "(?=$|\\s))"
   -- return "^\\(def(?:(?!\\(def)[\\s\\S])*?\\s" .. regex_escape(word) .. "(?=$|[\\s(\\[])"
   -- or "^\\s+" .. regex_escape(word) .. and cannot have right after anything but newline or a space
 end
